@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Control de Temperatura IoT</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        .thermo {
+            width: 50px;
+            height: 200px;
+            background: #ddd;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        .thermo-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(to top, red, orange, yellow);
+            transition: height 0.5s ease-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white p-6">
+
+    <h1 class="text-3xl font-bold mb-6">Control de Temperatura</h1>
+
+    <!-- TEMPERATURAS -->
+    <h2 class="text-xl font-semibold mb-4">Temperaturas</h2>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+
+        <!-- Termómetro 1 -->
+        <div class="text-center">
+            <div class="thermo mx-auto">
+                <div id="t1_fill" class="thermo-fill" style="height:0%"></div>
+            </div>
+            <p class="mt-2 text-lg">Sensor 1: <span id="temp1">--</span> °C</p>
+        </div>
+
+        <!-- Termómetro 2 -->
+        <div class="text-center">
+            <div class="thermo mx-auto">
+                <div id="t2_fill" class="thermo-fill" style="height:0%"></div>
+            </div>
+            <p class="mt-2 text-lg">Sensor 2: <span id="temp2">--</span> °C</p>
+        </div>
+
+        <!-- Termómetro 3 -->
+        <div class="text-center">
+            <div class="thermo mx-auto">
+                <div id="t3_fill" class="thermo-fill" style="height:0%"></div>
+            </div>
+            <p class="mt-2 text-lg">Sensor 3: <span id="temp3">--</span> °C</p>
+        </div>
+
+        <!-- Termómetro 4 -->
+        <div class="text-center">
+            <div class="thermo mx-auto">
+                <div id="t4_fill" class="thermo-fill" style="height:0%"></div>
+            </div>
+            <p class="mt-2 text-lg">Sensor 4: <span id="temp4">--</span> °C</p>
+        </div>
+
+    </div>
+
+    <!-- CONTROL DE LEDS -->
+    <h2 class="text-xl font-semibold mt-10 mb-4">Control de LEDs</h2>
+
+    <div class="grid grid-cols-2 gap-6">
+
+        <!-- LED ROJO -->
+        <div>
+            <p class="mb-2 font-semibold">LED Rojo</p>
+            <button onclick="setLED('rojo',1)"
+                class="bg-red-600 px-4 py-2 rounded">Encender LED Rojo</button>
+            <button onclick="setLED('rojo',0)"
+                class="bg-gray-700 px-4 py-2 rounded">Apagar LED Rojo</button>
+        </div>
+
+        <!-- LED VERDE -->
+        <div>
+            <p class="mb-2 font-semibold">LED Verde</p>
+            <button onclick="setLED('verde',1)"
+                class="bg-green-600 px-4 py-2 rounded">Encender LED Verde</button>
+            <button onclick="setLED('verde',0)"
+                class="bg-gray-700 px-4 py-2 rounded">Apagar LED Verde</button>
+        </div>
+    </div>
+
+    <!-- FIREBASE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDGwBBAw5GEVPhOMHJtUWyM84sxw9_cQcg",
+            authDomain: "control-de-temperatura-e-c7ec4.firebaseapp.com",
+            databaseURL: "https://control-de-temperatura-e-c7ec4-default-rtdb.firebaseio.com",
+            projectId: "control-de-temperatura-e-c7ec4",
+            storageBucket: "control-de-temperatura-e-c7ec4.firebasestorage.app",
+            messagingSenderId: "338948841814",
+            appId: "1:338948841814:web:aaeee38586d1c4c30636f7",
+            measurementId: "G-MB7TNC7EZF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // ---------- LECTURA DE TEMPERATURAS ----------
+        const tempRef = ref(db, "sensores");
+
+        onValue(tempRef, (snapshot) => {
+            const data = snapshot.val();
+            if (!data) return;
+
+            updateThermo("temp1", "t1_fill", data.s1);
+            updateThermo("temp2", "t2_fill", data.s2);
+            updateThermo("temp3", "t3_fill", data.s3);
+            updateThermo("temp4", "t4_fill", data.s4);
+        });
+
+        function updateThermo(textID, fillID, value) {
+            document.getElementById(textID).innerText = value;
+            let porcentaje = Math.min(Math.max((value * 100) / 100, 0), 100);
+            document.getElementById(fillID).style.height = porcentaje + "%";
+        }
+
+        // ---------- CONTROL DE LEDS ----------
+        window.setLED = function (color, estado) {
+            set(ref(db, "leds/" + color), estado);
+        };
+    </script>
+
+</body>
+</html>
